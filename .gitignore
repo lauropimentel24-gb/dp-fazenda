@@ -1,0 +1,8 @@
+.env
+.env.*
+node_modules/
+dp-dados/
+*.sqlite
+*.sqlite-*
+dp-copia-*.json
+folha-fazenda-copia-*.json
