@@ -289,7 +289,7 @@
       return;
     }
     if (banco.modo === 'carregando') { t.innerHTML = '<div class="vazio"><h2>Carregando os dados…</h2></div>'; return; }
-    var telas = { inicio: DP.inicio, presenca: telaPresenca, pagar: telaPagar, lancar: telaLancar, folha: telaFolha, recibos: telaRecibos, equipe: telaEquipe, ajustes: telaAjustes, ajuda: telaAjuda, relatorios: DP.relat };
+    var telas = { inicio: DP.inicio, presenca: telaPresenca, pagar: telaPagar, lancar: telaLancar, folha: telaFolha, recibos: telaRecibos, equipe: telaEquipe, ajustes: telaAjustes, ajuda: telaAjuda, relatorios: DP.relat, 'vale-combustivel': DPVale.tela };
     menu.classList.toggle('atual', !$('.dp-nav-mobile a[aria-current="page"]'));
     t.innerHTML = (folha ? navFolha(a) : '') + (telas[a] ? telas[a]() : DP.tela(a));
     mostrarFalhaRede();
@@ -785,9 +785,11 @@
   var NUMS = ['dias', 'band', 'carradas', 'faltas', 'atestado', 'ferias', 'horasHE', 'diariasHE', 'ajuda', 'cesta', 'combustivel', 'adiantamento', 'emprestimo', 'vales'];
   var edicao = null;
 
-  function abrirLanc(fid) {
-    var m = mesDe(comp()), f = func(fid), l = JSON.parse(JSON.stringify(m.lanc[fid]));
-    edicao = { fid: fid, l: l, sujo: false };
+  function abrirLanc(fid, voltarFicha) {
+    var m = mesDe(comp()), f = func(fid), lanc = m && m.lanc[fid];
+    if (!lanc && (!f || fechado())) { aviso('Este funcionário não tem lançamento nesta competência.'); return; }
+    var l = lanc ? JSON.parse(JSON.stringify(lanc)) : F.novoLanc(f, cfg());
+    edicao = { fid: fid, l: l, sujo: false, voltarFicha: voltarFicha };
     var mensal = l.t.tipo === 'mensal', C = cfg();
     var avisos = (l.avisos || []).length ? '<div class="alerta"><b>Conferir:</b><ul>' + l.avisos.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') +
       '</ul><button type="button" class="btn peq" style="margin-top:8px" data-acao="ok-avisos">Já conferi, tirar aviso</button></div>' : '';
@@ -818,7 +820,9 @@
       '</div><h3>Outros valores a receber</h3><div id="extrasP">' + (l.extrasP || []).map(function (e) { return linhaExtra('P', e); }).join('') + '</div>' +
       '<button type="button" class="btn peq" data-acao="add-extra" data-tipo="P">' + ic('mais') + 'Adicionar valor a receber</button></fieldset>' +
       '<fieldset><legend>Adiantamento</legend><div class="campos">' +
-      campoMoeda('l-adiantamento', 'Adiantamento (já recebido)', l.adiantamento, 'Dinheiro que o funcionário já pegou antes. Sai do valor a pagar, mas não é desconto.') +
+      campoMoeda('l-adiantamento', F.pagamentosRegistrados(l).length ? 'Adiantamento fora do histórico' : 'Adiantamento (já recebido)', l.adiantamento,
+        'Esse valor sai do líquido da competência.') +
+      (F.pagamentosRegistrados(l).length ? '<p class="sub">Pagamentos registrados na ficha: <b>' + brl(F.totalPagamentos(l)) + '</b>.</p>' : '') +
       '</div></fieldset>' +
       '<fieldset><legend>Descontos</legend><div class="campos">' +
       campoMoeda('l-emprestimo', 'Empréstimo', l.emprestimo) + campoMoeda('l-vales', 'Vales / compras', l.vales) +
@@ -833,7 +837,7 @@
       (mensal ? campoMoeda('t-diaria', 'Valor da diária (se for por diária)', l.t.diaria) : campoMoeda('t-salario', 'Salário mensal (se for fixo)', l.t.salario)) +
       '</div></details>' +
       '<h3>Conta deste funcionário</h3><table class="resumo-conta" id="conta"></table>' +
-      '<button type="button" class="btn perigo peq" style="margin-top:16px" data-acao="tirar-do-mes">Tirar este funcionário deste mês</button>';
+      (lanc ? '<button type="button" class="btn perigo peq" style="margin-top:16px" data-acao="tirar-do-mes">Tirar este funcionário deste mês</button>' : '');
     var rodape = '<div class="total"><small>Líquido a pagar</small><b class="valor" id="l-liq"></b></div>' +
       (fechado() ? '<span class="sub">🔒 Mês fechado</span>' : '<button class="btn prim" data-acao="salvar-lanc">Salvar</button>');
     if (fechado()) corpo = '<div class="alerta">🔒 Este mês está fechado: só dá para ver. Para mudar, reabra o mês na aba Folha de pagamento.</div><fieldset disabled>' + corpo + '</fieldset>';
@@ -881,8 +885,12 @@
       ['diaria', 'band', 'carrada', 'he'].forEach(function (k) { f[k] = num(l.t[k]) === num(C[k]) ? '' : num(l.t[k]); });
       f.tipo = l.t.tipo; if (l.t.tipo === 'mensal') f.salario = num(l.t.salario);
     }
-    m.lanc[edicao.fid] = l;
-    salvar(); edicao = null; fecharDlg(true); render(); aviso('Salvo.');
+    var id = edicao.fid, voltarFicha = edicao.voltarFicha;
+    m.lanc[id] = l;
+    if (!salvar()) return;
+    edicao = null;
+    if (voltarFicha) abrirFicha(id); else fecharDlg(true);
+    render(); aviso('Salvo.');
   }
 
   /* ---------- Leitura do PDF ---------- */
@@ -945,7 +953,7 @@
     if (tx.band && tx.band !== C.band) mud.push('diária banderando ' + brl(tx.band));
     if (tx.carrada && tx.carrada !== C.carrada) mud.push('carrada de coco ' + brl(tx.carrada));
     if (mud.length) corpo += '<label class="chk"><input type="checkbox" id="imp-taxas" checked> Atualizar os valores padrão da fazenda: ' + esc(mud.join(', ')) + '</label>';
-    corpo += '<p class="sub">Os funcionários novos entram no cadastro. Se o mês já tiver lançamento desses funcionários, ele é substituído pelo do PDF.</p>';
+    corpo += '<p class="sub">Funcionários novos entram no cadastro. O PDF atualiza a folha e preserva os pagamentos já anotados na ficha.</p>';
     abrirDlg('Conferir a leitura do PDF', corpo, '<button class="btn" data-acao="fechar">Cancelar</button><button class="btn prim" data-acao="aplicar-import">Lançar no mês</button>');
   }
   function acharFunc(ln) {
@@ -976,6 +984,14 @@
         db.funcionarios.push(f);
       }
       var l = LP.paraLancamento(ln, f, C);
+      var anterior = m.lanc[f.id];
+      if (F.pagamentosRegistrados(anterior).length) {
+        l.pagamentos = anterior.pagamentos;
+        l.adiantamento = anterior.adiantamento;
+        if (F.calcular(l, C).adiantamento !== F.r2(num(ln.adiantamento))) {
+          l.avisos.push('O pagamento registrado na ficha difere do adiantamento no PDF. Confira o valor a pagar.');
+        }
+      }
       l.nome = nomeCompleto(f);
       m.lanc[f.id] = l;
       if ((m.ordem || (m.ordem = [])).indexOf(f.id) < 0) m.ordem.push(f.id);
@@ -1113,7 +1129,7 @@
       fecharDlg(true);
       return baixar(nome, blob, 'application/pdf');
     }).catch(function (e) {
-      abrirDlg('Não consegui gerar o PDF', '<p>' + esc(e && e.message || e) + '</p><p>Tente gerar o PDF novamente ou use "Copiar resumo" na aba Folha de pagamento.</p>');
+      abrirDlg('Não consegui gerar o PDF', '<p>' + esc(e && e.message || e) + '</p><p>Tente baixar o PDF novamente.</p>');
     });
   }
   /* Dados de um contracheque no modelo "Recibo de Pagamento" */
@@ -1180,7 +1196,7 @@
     var rows = linhas.map(function (x) {
       var outros = (x.l.extrasD || []).reduce(function (s, e) { return s + num(e.valor); }, 0);
       return [nomeCompleto(x.f, x.l), qtd(x.l.dias), qtd(x.l.band), qtd(x.l.faltas), qtd(x.l.atestado), qtd(x.l.ferias), qtd(x.l.horasHE), qtd(x.l.diariasHE),
-        v(x.c.base), v(x.c.adicionais), v(x.l.cesta), v(x.l.combustivel), v(x.l.adiantamento), v(x.l.emprestimo), v(x.l.vales), v(outros), v(x.c.totalP), v(x.c.totalD), v(x.c.liquido)];
+        v(x.c.base), v(x.c.adicionais), v(x.l.cesta), v(x.l.combustivel), v(x.c.adiantamento), v(x.l.emprestimo), v(x.l.vales), v(outros), v(x.c.totalP), v(x.c.totalD), v(x.c.liquido)];
     });
     return '﻿' + [cab].concat(rows).map(function (r) { return r.map(function (s) { return '"' + String(s).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
   }
@@ -1266,8 +1282,9 @@
       '<th scope="col">Vínculo</th><th scope="col">Situação</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead><tbody>' +
       itens.map(function (f) {
         var iniciais = f.nome.trim().split(/\s+/).slice(0, 2).map(function (palavra) { return palavra[0]; }).join('').toUpperCase();
-        return '<tr><td><div class="dp-pessoa"><span class="dp-avatar" aria-hidden="true">' + esc(iniciais) + '</span><span><strong>' +
-          esc(nomeCompleto(f)) + '</strong><small>Matrícula ' + esc(f.codigo || '—') + '</small></span></div></td><td>' +
+        return '<tr><td><button type="button" class="dp-pessoa dp-ficha-link" data-acao="ver-func" data-id="' + esc(f.id) +
+          '"><span class="dp-avatar" aria-hidden="true">' + esc(iniciais) + '</span><span><strong>' +
+          esc(nomeCompleto(f)) + '</strong><small>Matrícula ' + esc(f.codigo || '—') + '</small></span>' + DP.icone('direita') + '</button></td><td>' +
           esc(f.funcao || '—') + '<small>' + esc(f.lotacao || '') + '</small></td><td>' +
           esc(f.vinculo || (f.tipo === 'mensal' ? 'Salário fixo' : 'Por diária')) + '</td><td><span class="dp-pill' +
           (ativoAgora(f) ? ' dp-pill-ok' : '') + '">' + (ativoAgora(f) ? 'Ativo' : 'Inativo') +
@@ -1311,6 +1328,141 @@
       '<button class="btn perigo" data-acao="apagar-tudo">Apagar todos os dados</button></div>';
     return h;
   }
+  function fichaSecao(titulo, dados) {
+    return '<section class="dp-ficha-secao"><h3>' + esc(titulo) + '</h3><dl class="dp-ficha-dados">' +
+      dados.map(function (p) { return '<div><dt>' + esc(p[0]) + '</dt><dd>' + esc(p[1] || '—') + '</dd></div>'; }).join('') +
+      '</dl></section>';
+  }
+  function fichaBotao(acao, id, texto, prim, pag) {
+    return '<button type="button" class="btn peq' + (prim ? ' prim' : '') + '" data-acao="' + acao + '" data-id="' + esc(id) +
+      '"' + (pag ? ' data-pag="' + esc(pag) + '"' : '') + '>' + esc(texto) + '</button>';
+  }
+  function fichaHistorico(id, atual, editavel) {
+    var meses = Object.keys(db.meses).sort().reverse();
+    if (Object.hasOwn(db.meses, atual)) meses = [atual].concat(meses.filter(function (c) { return c !== atual; }));
+    var registros = meses.map(function (c) {
+      return F.pagamentosRegistrados(mesDe(c).lanc[id]).slice().sort(function (a, b) {
+        return String(b.data || '').localeCompare(String(a.data || ''));
+      }).map(function (p) {
+        return '<li><div><strong>' + brl(p.valor) + '</strong><small>' + esc(F.dataBR(p.data)) + ' · ' + esc(F.compLabel(c)) +
+          (p.metodo ? ' · ' + esc(p.metodo) : '') + '</small>' + (p.nota ? '<small>' + esc(p.nota) + '</small>' : '') +
+          '</div>' + (c === atual && editavel ? '<div class="dp-ficha-acoes">' + fichaBotao('pagamento-func', id, 'Editar pagamento', false, p.id) +
+            fichaBotao('remover-pagamento', id, 'Remover', false, p.id) + '</div>' : '') + '</li>';
+      }).join('');
+    }).join('');
+    return registros ? '<ul class="dp-ficha-pagamentos">' + registros + '</ul>' : '<p class="sub">Ainda não há pagamentos no histórico.</p>';
+  }
+  function abrirFicha(id) {
+    var f = func(id);
+    if (!f) return;
+    var c = comp(), m = mesDe(c), l = m?.lanc[id], jaPago = m?.pagos?.[id];
+    var conta = l ? F.calcular(l, cfg()) : null;
+    var valores = [['Forma de pagamento', f.tipo === 'mensal' ? 'Salário fixo' : 'Por diária']];
+    if (f.tipo === 'mensal') valores.push(['Salário mensal', brl(f.salario)]);
+    [['diaria', 'Diária normal'], ['band', 'Diária banderando coco'], ['carrada', 'Carrada de coco'], ['he', 'Diária de hora extra'],
+      ['cesta', 'Cesta básica'], ['combustivel', 'Vale combustível'], ['adiantamento', 'Adiantamento padrão']].forEach(function (p) {
+      valores.push([p[1], brl(F.taxa(f, cfg(), p[0]))]);
+    });
+    var corpo = '<section class="dp-ficha-secao"><div class="dp-ficha-topo"><div><h3>Pagamento da competência</h3><p class="sub">' +
+      esc(F.compLabel(c)) + '</p></div><div class="dp-ficha-acoes">' +
+      (fechado(c) && conta ? fichaBotao('editar-folha-func', id, 'Ver folha') :
+        !fechado(c) && !jaPago ? fichaBotao('editar-folha-func', id, 'Editar folha') : '') +
+      (!fechado(c) && !jaPago ? fichaBotao('pagamento-func', id, 'Registrar pagamento', true) : '') + '</div></div>' +
+      (conta ? '<div class="numeros"><div><small>Proventos</small><b>' + brl(conta.totalP) +
+        '</b></div><div><small>Adiantamentos</small><b>' + brl(conta.adiantamento) +
+        '</b></div><div><small>Descontos</small><b>' + brl(conta.totalD) +
+        '</b></div><div><small>Líquido da folha</small><b>' + brl(conta.liquido) + '</b></div></div>' : '<p class="sub">Folha sem lançamento para este funcionário.</p>') +
+      (jaPago ? '<p class="sub">Folha marcada como paga em ' + esc(F.dataBR(jaPago)) + '.</p>' : '') +
+      '<h4>Histórico de pagamentos</h4>' + fichaHistorico(id, c, !fechado(c) && !jaPago) + '</section>' +
+      fichaSecao('Cadastro', [['Matrícula', f.codigo], ['Apelido', f.apelido], ['CPF', f.cpf], ['Cargo', f.funcao],
+        ['Setor / lotação', f.lotacao], ['Vínculo', f.vinculo], ['Jornada', f.jornada], ['Situação', ativoAgora(f) ? 'Ativo' : 'Inativo'],
+        ['Admissão', F.dataBR(f.admissao)], ['Desligamento', F.dataBR(f.desligamento)], ['Telefone', f.telefone], ['E-mail', f.email]]) +
+      fichaSecao('Valores do cadastro', valores) +
+      fichaSecao('Dados bancários e Pix', [['Tipo de chave Pix', f.pixTipo], ['Chave Pix', f.pix], ['Titular do Pix', f.pixNome],
+        ['Banco', f.banco], ['Agência', f.agencia], ['Conta', f.conta], ['Tipo de conta', f.tipoConta]]);
+    edicao = null;
+    abrirDlg(nomeCompleto(f), corpo, '<button class="btn" data-acao="fechar">Fechar ficha</button>' +
+      fichaBotao('editar-func', id, 'Editar cadastro', true));
+  }
+  function verificarPagamento(c, id) {
+    if (rede.falha) { aviso('Atualize a folha compartilhada antes de registrar pagamentos.'); return false; }
+    if (fechado(c)) { aviso('Reabra a competência na Folha de pagamento para alterar o histórico.'); return false; }
+    if (mesDe(c)?.pagos?.[id]) { aviso('Na aba Pagamentos, desmarque a folha como paga antes de alterar os adiantamentos.'); return false; }
+    return !!func(id);
+  }
+  function abrirPagamento(id, pid) {
+    var c = comp(), f = func(id);
+    if (!verificarPagamento(c, id)) return;
+    var l = mesDe(c)?.lanc[id], pagamentos = F.pagamentosRegistrados(l);
+    var pagamento = pagamentos.find(function (p) { return p.id === pid; });
+    if (pid && !pagamento) { aviso('Pagamento não encontrado.'); return; }
+    var anterior = l && !pagamentos.length ? Math.max(0, num(l.adiantamento)) : 0;
+    var corpo = '<p class="sub">' + esc(nomeCompleto(f)) + ' · ' + esc(F.compLabel(c)) +
+      '</p><form id="form-pagamento-func" data-comp="' + esc(c) + '" data-id="' + esc(id) + '" data-pag="' + esc(pid || '') +
+      '" data-anterior="' + anterior + '"><div class="campos">' +
+      '<div class="campo"><label for="fp-data">Data em que recebeu</label><input type="date" required name="data" id="fp-data" value="' +
+      esc(pagamento?.data || hojeISO()) + '"></div><div class="campo"><label for="fp-valor">Valor recebido (R$)</label>' +
+      '<input type="text" inputmode="decimal" required maxlength="16" name="valor" id="fp-valor" placeholder="0,00" value="' +
+      esc(pagamento ? F.valor(pagamento.valor) : '') + '"></div><div class="campo"><label for="fp-metodo">Forma de pagamento</label>' +
+      '<select name="metodo" id="fp-metodo"><option value="">Selecione</option>' + ['Pix', 'Dinheiro', 'Transferência', 'Outra'].map(function (x) {
+        return '<option' + (pagamento?.metodo === x ? ' selected' : '') + '>' + x + '</option>';
+      }).join('') + '</select></div><div class="campo"><label for="fp-nota">Observação</label>' +
+      '<input type="text" maxlength="140" name="nota" id="fp-nota" value="' + esc(pagamento?.nota || '') + '"></div></div>' +
+      (anterior ? '<div class="campo"><label for="fp-anterior">A folha já tem ' + brl(anterior) + ' sem registro no histórico</label>' +
+        '<select required name="tratamento" id="fp-anterior"><option value="">Escolha como considerar esse valor</option>' +
+        '<option value="trocar">Usar só o pagamento que estou registrando</option>' +
+        '<option value="manter">Somar ao valor que já foi pago</option></select></div>' : '') +
+      '<p class="sub">O valor sai do líquido a pagar nesta competência.</p><p class="alerta" id="fp-erro" role="alert" hidden></p></form>';
+    abrirDlg(pagamento ? 'Editar pagamento' : 'Registrar pagamento', corpo,
+      fichaBotao('ver-func', id, 'Voltar à ficha') +
+      '<button class="btn prim" type="submit" form="form-pagamento-func">Salvar pagamento</button>');
+  }
+  function guardarPagamento(c, id, l) {
+    var original = mesDe(c);
+    var m = original || { pagamento: pagamentoPadrao(c), lanc: {}, ordem: [] };
+    db.meses[c] = Object.assign({}, m, { lanc: Object.assign({}, m.lanc, { [id]: l }) });
+    if (salvar()) {
+      render();
+      abrirFicha(id);
+      return true;
+    }
+    if (original) db.meses[c] = original;
+    else delete db.meses[c];
+    return false;
+  }
+  function salvarPagamento(form) {
+    var c = form.dataset.comp, id = form.dataset.id, pid = form.dataset.pag;
+    if (!verificarPagamento(c, id)) return;
+    var dados = new FormData(form), bruto = dados.get('valor').trim();
+    var valor = F.r2(num(bruto)), data = dados.get('data');
+    var erro = $('#fp-erro', form);
+    if (!/^\d+(?:[.,]\d{1,2})?$|^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/.test(bruto) ||
+        !(valor > 0 && valor <= 9999999.99) || !/^\d{4}-\d{2}-\d{2}$/.test(data)) {
+      erro.textContent = 'Informe uma data válida e um valor maior que zero, como 300,00.';
+      erro.hidden = false; return;
+    }
+    var f = func(id), anterior = mesDe(c)?.lanc[id], l = anterior || F.novoLanc(f, cfg());
+    var lista = F.pagamentosRegistrados(l).slice(), i = lista.findIndex(function (p) { return p.id === pid; });
+    if (pid && i < 0) { aviso('Pagamento não encontrado.'); return; }
+    var saldo = lista.length || !anterior ? 0 : Math.max(0, num(l.adiantamento));
+    if (!pid && (saldo !== num(form.dataset.anterior) || (saldo && !dados.get('tratamento')))) {
+      aviso('O lançamento do mês mudou. Abra a ficha e confira novamente.'); return;
+    }
+    var p = { id: pid || uid(), data: data, valor: valor, metodo: dados.get('metodo'), nota: dados.get('nota').trim() };
+    if (i < 0) lista.push(p); else lista[i] = p;
+    var base = !anterior || (saldo && dados.get('tratamento') === 'trocar') ? 0 : l.adiantamento;
+    if (guardarPagamento(c, id, Object.assign({}, l, { nome: nomeCompleto(f), adiantamento: base, pagamentos: lista }))) aviso('Pagamento salvo e abatido da folha.');
+  }
+  async function removerPagamento(id, pid) {
+    var c = comp();
+    if (!verificarPagamento(c, id)) return;
+    var l = mesDe(c)?.lanc[id];
+    var p = F.pagamentosRegistrados(l).find(function (p) { return p.id === pid; });
+    if (!p || !await perguntar('Remover o registro de ' + brl(p.valor) + ' de ' + F.dataBR(p.data) + '? O líquido da folha será recalculado.', 'Remover pagamento')) return;
+    if (!verificarPagamento(c, id) || mesDe(c)?.lanc[id] !== l) { aviso('A folha foi atualizada. Abra a ficha novamente.'); return; }
+    if (guardarPagamento(c, id, Object.assign({}, l, { pagamentos: l.pagamentos.filter(function (x) { return x.id !== pid; }) }))) aviso('Pagamento removido.');
+  }
+
   function abrirFunc(id) {
     var C = cfg(), f = id ? func(id) : { id: '', codigo: proximoCodigo(), nome: '', apelido: '', funcao: '', cpf: '', tipo: 'diaria', salario: '', ativo: true };
     var txt = function (k, rot, extra) { return '<div class="campo"><label for="f-' + k + '">' + rot + '</label><input type="text" id="f-' + k + '" value="' + esc(f[k] || '') + '"' + (extra || '') + '></div>'; };
@@ -1538,6 +1690,9 @@
       case 'tirar-extra': el.closest('.extra').remove(); edicao.sujo = true; atualizarConta(); break;
       case 'tirar-do-mes':
         var fidTirar = edicao.fid;
+        if (F.pagamentosRegistrados(mesDe(c)?.lanc[fidTirar]).length) {
+          aviso('Remova os pagamentos na ficha antes de tirar o funcionário deste mês.'); break;
+        }
         perguntar('Tirar este funcionário de ' + F.compLabel(c) + '? Os valores dele neste mês serão apagados.', 'Tirar do mês').then(function (ok) {
           if (!ok) return;
           var m = mesDe(c); delete m.lanc[fidTirar]; if (m.ordem) m.ordem = m.ordem.filter(function (x) { return x !== fidTirar; });
@@ -1553,6 +1708,10 @@
         var um = lancsDoMes(c).filter(function (x) { return x.l.fid === id; });
         gerarPdf(window.GerarPDF.recibos(dadosRecibos(um)), 'Contracheque-' + c + '-' + LP.norm(nomeCompleto(um[0].f, um[0].l)).replace(/[^A-Z0-9]+/g, '-') + '.pdf'); break;
       case 'novo-func': abrirFunc(null); break;
+      case 'ver-func': abrirFicha(id); break;
+      case 'editar-folha-func': abrirLanc(id, true); break;
+      case 'pagamento-func': abrirPagamento(id, el.dataset.pag); break;
+      case 'remover-pagamento': removerPagamento(id, el.dataset.pag); break;
       case 'editar-func': abrirFunc(id); break;
       case 'salvar-func': salvarFunc(id); break;
       case 'excluir-func':
@@ -1592,6 +1751,7 @@
     if (e.target.id === 'duas-vias') { ui.duasVias = e.target.checked; salvarUI(); }
   });
   document.addEventListener('submit', function (e) {
+    if (e.target.id === 'form-pagamento-func') { e.preventDefault(); salvarPagamento(e.target); return; }
     if (e.target.id !== 'form-ajustes') return;
     e.preventDefault();
     if (rede.falha) { aviso('Baixe sua cópia e reabra o DP para continuar.'); return; }
@@ -1613,13 +1773,27 @@
           var proprio = f[k] !== '' && f[k] != null;
           if (proprio) return;
           if (TAXAS.indexOf(k) >= 0) { if (num(l.t[k]) === num(antes[k])) l.t[k] = num(C[k]); }
-          else if (num(l[k]) === num(antes[k])) l[k] = num(C[k]);
+          else if (!(k === 'adiantamento' && F.pagamentosRegistrados(l).length) && num(l[k]) === num(antes[k])) l[k] = num(C[k]);
         });
       });
       salvar(); render(); aviso('Valores novos usados em ' + F.compLabel(cp) + '.');
     });
   });
 
+  function guardarVale(v) {
+    if (rede.falha) { aviso('Atualize o DP antes de emitir o vale.'); return false; }
+    var c = v.data.slice(0, 7), original = mesDe(c);
+    var m = original || { pagamento: pagamentoPadrao(c), lanc: {}, ordem: [] };
+    var vales = Array.isArray(m.valesCombustivel) ? m.valesCombustivel : [];
+    db.meses[c] = Object.assign({}, m, { valesCombustivel: vales.concat(v) });
+    if (salvar()) return true;
+    if (original) db.meses[c] = original;
+    else delete db.meses[c];
+    return false;
+  }
+
+  DPVale.iniciar({ db: function () { return db; }, esc: esc, func: func, hoje: hojeISO,
+    render: render, uid: uid, guardar: guardarVale, gerarPdf: gerarPdf });
   DP.iniciar({ db: function () { return db; }, comp: comp, esc: esc, func: func, ativoAgora: ativoAgora, hoje: hojeISO,
     render: render, aba: aba, baixar: baixar, registrarPeriodo: registrarPeriodoNaPresenca, abrirDlg: abrirDlg, fecharDlg: fecharDlg, perguntar: perguntar, aviso: aviso });
   render();

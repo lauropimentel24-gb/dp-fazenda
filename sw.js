@@ -1,10 +1,10 @@
 /* Cada versão guarda uma cópia completa dos arquivos públicos do DP. */
 const escopo = self.registration.scope;
 const prefixo = 'soldin-dp:' + escopo + ':';
-const versao = prefixo + '3.0';
+const versao = prefixo + '3.1';
 const arquivos = new Set([
   './', 'index.html', 'css/app.css', 'css/dp.css', 'css/mobile.css', 'js/calc.js', 'js/pdf-import.js',
-  'js/pdf-gerar.js', 'js/dp-dados.js', 'js/dp.js', 'js/dp-pwa.js', 'js/app.js', 'manifest.webmanifest',
+  'js/pdf-gerar.js', 'js/dp-dados.js', 'js/dp.js', 'js/dp-pwa.js', 'js/dp-vales.js', 'js/app.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
   'assets/fazenda.webp', 'assets/dm-sans.woff2', 'assets/manrope.woff2', 'vendor/pdf.min.mjs',
   'vendor/pdf.worker.min.mjs', 'vendor/jspdf.umd.min.js', 'vendor/jspdf.plugin.autotable.min.js'

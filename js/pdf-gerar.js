@@ -278,5 +278,39 @@
     });
   }
 
-  root.GerarPDF = { recibos: recibos, folha: folha, presenca: presenca, pagamentos: pagamentos, carregar: carregar };
+  function valeCombustivel(v) {
+    return carregar().then(function (jsPDF) {
+      var doc = new jsPDF({ unit: 'mm', format: 'a5', orientation: 'landscape' });
+      var x = 10, w = 190;
+      doc.setDrawColor(0).setLineWidth(0.35).rect(x, 9, w, 55);
+      linhaH(doc, x, x + w, 31);
+      doc.setFont('helvetica', 'bold').setFontSize(15).text('VALE COMBUSTÍVEL', x + 4, 17);
+      doc.setFont('helvetica', 'normal').setFontSize(9).text(cabe(doc, v.empresa, 106), x + 4, 24);
+      doc.setFont('helvetica', 'bold').setFontSize(12).text(t('Nº ' + v.numero), x + w - 4, 17, { align: 'right' });
+      doc.setFont('helvetica', 'normal').setFontSize(9).text(t(F.dataBR(v.data)), x + w - 4, 24, { align: 'right' });
+      faixa(doc, x, 31, w, 11, [['Posto', v.posto, 0], ['CNPJ do posto', v.postoDocumento, .68]]);
+      faixa(doc, x, 42, w, 11, [['Nome / beneficiário', v.nome, 0], ['Motorista', v.motorista, .53]]);
+      faixa(doc, x, 53, w, 11, [['Veículo', v.veiculo, 0], ['Placa', v.placa, .52], ['Vendedor / atendente', v.vendedor, .69]]);
+      tabela(doc, {
+        startY: 68, margin: { left: x, right: 10 },
+        head: [['PRODUTO', 'QTD.', 'UN.', 'PREÇO UNITÁRIO', 'TOTAL']],
+        body: [[t(v.produto), t(Number(v.quantidade).toLocaleString('pt-BR', { maximumFractionDigits: 3 })), t(v.unidade),
+          t('R$ ' + Number(v.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 })), t(F.brl(v.total))]],
+        theme: 'grid', styles: { font: 'helvetica', lineColor: PRETO, lineWidth: .2, fontSize: 9, cellPadding: 2.7, textColor: PRETO },
+        headStyles: { fillColor: [237, 237, 237], textColor: PRETO },
+        columnStyles: { 1: { halign: 'right' }, 2: { halign: 'center' }, 3: { halign: 'right' }, 4: { halign: 'right' } }
+      });
+      if (v.nota) {
+        doc.setFont('helvetica', 'normal').setFontSize(8);
+        doc.text(doc.splitTextToSize(t('Observação: ' + v.nota), w - 8).slice(0, 3), x + 4, 100);
+      }
+      doc.setFont('helvetica', 'bold').setFontSize(12).text(t('TOTAL DO VALE: ' + F.brl(v.total)), x + w - 4, 115, { align: 'right' });
+      linhaH(doc, 15, 99, 131); linhaH(doc, 111, 195, 131);
+      rotulo(doc, 'Autorizado por', 57, 136, 'center');
+      rotulo(doc, 'Assinatura de quem recebeu', 153, 136, 'center');
+      return doc.output('blob');
+    });
+  }
+
+  root.GerarPDF = { recibos: recibos, folha: folha, presenca: presenca, pagamentos: pagamentos, valeCombustivel: valeCombustivel, carregar: carregar };
 })(typeof self !== 'undefined' ? self : this);

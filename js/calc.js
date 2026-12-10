@@ -108,6 +108,15 @@
     };
   }
 
+  function pagamentosRegistrados(l) {
+    return Array.isArray(l && l.pagamentos) ? l.pagamentos : [];
+  }
+  function totalPagamentos(l) {
+    return r2(pagamentosRegistrados(l).reduce(function (total, pag) {
+      return total + num(pag && pag.valor);
+    }, 0));
+  }
+
   /* O cálculo da folha de um funcionário. */
   function calcular(l, cfg) {
     cfg = cfg || CONFIG_PADRAO;
@@ -142,7 +151,7 @@
       return r2(arr.reduce(function (s, x) { return s + (g && x.grupo !== g ? 0 : x.valor); }, 0));
     };
     // Adiantamento fica separado dos descontos: é dinheiro que o funcionário já recebeu antes.
-    var totalP = soma(P), totalD = soma(D), adiant = r2(num(l.adiantamento));
+    var totalP = soma(P), totalD = soma(D), adiant = r2(num(l.adiantamento) + totalPagamentos(l));
     return {
       proventos: P, descontos: D, adiantamento: adiant,
       base: soma(P, 'base'), adicionais: soma(P, 'adic'), beneficios: soma(P, 'benef'),
@@ -211,6 +220,7 @@
     MESES: MESES, CONFIG_PADRAO: CONFIG_PADRAO,
     num: num, r2: r2, brl: brl, valor: valor, qtd: qtd,
     compLabel: compLabel, compCurta: compCurta, compSomar: compSomar, dataBR: dataBR,
+    pagamentosRegistrados: pagamentosRegistrados, totalPagamentos: totalPagamentos,
     taxa: taxa, novoLanc: novoLanc, calcular: calcular, extenso: extenso
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

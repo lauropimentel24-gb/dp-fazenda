@@ -29,6 +29,12 @@ Dentro de um atestado médico ou odontológico validado ou de férias aprovadas,
 
 A geração de folhas e recibos usa o modelo interno da fazenda. Combine com a contabilidade o cálculo de INSS, FGTS, IRRF, 13º, férias legais, rescisões e os envios ao eSocial.
 
+## Pagamentos pela ficha e vale combustível
+
+Em **Equipe**, toque no nome do funcionário para consultar o cadastro, os valores, a folha da competência e o histórico. Use **Registrar pagamento** para lançar um adiantamento com data e valor. O DP soma os pagamentos registrados e abate o total do líquido. Se já existir um valor de adiantamento na folha, escolha no primeiro registro se ele representa dinheiro já recebido. Os pagamentos de competências abertas podem ser corrigidos na ficha.
+
+Em **Vale combustível**, informe o posto, o beneficiário, o veículo, o produto, a quantidade e o preço. O DP calcula o total, salva a numeração e gera o PDF. Os vales ficam no histórico para reimpressão. A emissão do vale é independente da folha.
+
 ## Como usar no navegador
 
 ### Instalar no Android

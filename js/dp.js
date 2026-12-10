@@ -85,7 +85,7 @@
     lancar: 'Lançamentos', recibos: 'Contracheques', pagar: 'Pagamentos',
     atestados: 'Atestados', ferias: 'Férias e afastamentos', documentos: 'Documentos', beneficios: 'Benefícios',
     recrutamento: 'Recrutamento', desenvolvimento: 'Desenvolvimento', relatorios: 'Relatórios',
-    ajustes: 'Configurações', ajuda: 'Ajuda'
+    'vale-combustivel': 'Vale combustível', ajustes: 'Configurações', ajuda: 'Ajuda'
   };
   const textos = {
     atestados: 'Registre, anexe e acompanhe os atestados da equipe.',

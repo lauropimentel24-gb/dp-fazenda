@@ -195,3 +195,37 @@
   .dp-table td:nth-child(4):last-child { grid-column: 2; }
   .dp-table .dp-link-button { text-align: inherit; }
 }
+
+@media screen {
+  .dp-ficha-link {
+    text-align: left; color: inherit; background: transparent; border: 0; border-radius: 8px;
+    padding: 5px 3px; min-height: 44px; cursor: pointer;
+  }
+  .dp-ficha-link:hover strong { color: var(--verde2); text-decoration: underline; }
+  .dp-ficha-link svg { width: 15px; height: 15px; flex: none; color: var(--verde2); }
+  .dp-ficha-secao { border-bottom: 1px solid var(--linha); padding-bottom: 15px; margin-bottom: 14px; }
+  .dp-ficha-secao h3, .dp-ficha-secao h4 { margin: 4px 0 8px; }
+  .dp-ficha-topo, .dp-vale-total, .dp-ficha-acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .dp-ficha-topo, .dp-vale-total { justify-content: space-between; }
+  .dp-ficha-dados { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; margin: 0; }
+  .dp-ficha-dados dt, .dp-ficha-pagamentos small, .dp-vale-total span { color: var(--cinza); display: block; font-size: 13px; }
+  .dp-ficha-dados dd { font-weight: 700; margin: 2px 0 0; overflow-wrap: anywhere; }
+  .dp-ficha-pagamentos { margin: 8px 0 0; padding: 0; list-style: none; }
+  .dp-ficha-pagamentos li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 8px 12px; padding: 9px 0; border-top: 1px solid var(--linha); overflow-wrap: anywhere; }
+  .dp-vale-grade { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .dp-vale-grade > .dp-painel { margin: 0; }
+  .dp-vale-grade .campos { margin: 12px 0; }
+  .dp-vale-grade .campo input[type="number"] { width: 100%; min-height: 54px; padding: 8px 12px; border: 2px solid #3e5276; border-radius: 12px; }
+  .dp-vale-total { margin-top: 12px; }
+  .dp-vale-total strong { display: block; font-size: 22px; }
+  #form-pagamento-func .campos + .campo { margin-top: 10px; }
+  #form-pagamento-func .sub { margin-top: 10px; }
+}
+@media screen and (max-width: 780px) {
+  .dp-vale-grade { grid-template-columns: minmax(0,1fr); }
+}
+@media screen and (max-width: 600px) {
+  .dp-ficha-dados { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .dp-ficha-topo { margin-bottom: 10px; }
+}
