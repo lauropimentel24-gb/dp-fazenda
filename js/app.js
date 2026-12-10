@@ -9,7 +9,7 @@
   };
 
   /* ---------- Dados ---------- */
-  function mesPadrao() { var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  function mesPadrao() { return mesAtual(); }
   function vazio() { return { app: 'folha-fazenda', versao: 1, config: Object.assign({}, F.CONFIG_PADRAO), funcionarios: [], meses: {} }; }
   var db = vazio();
   var ui = { comp: mesPadrao(), duasVias: true };
@@ -105,8 +105,15 @@
   function salvar() {
     if (banco.modo === 'rede') return salvarNaRede();
     if (banco.modo === 'nuvem') { clearTimeout(banco.t); banco.t = setTimeout(enviar, 300); return true; }
-    try { localStorage.setItem(CHAVE, JSON.stringify(db)); return true; }
-    catch (e) { aviso('Não consegui salvar neste aparelho. Baixe uma cópia de segurança.'); return false; }
+    try {
+      localStorage.setItem(CHAVE, JSON.stringify(db));
+      $('#falha-local').hidden = true;
+      return true;
+    } catch (e) {
+      $('#falha-local').hidden = false;
+      aviso('Não consegui salvar neste aparelho. Baixe uma cópia de segurança.');
+      return false;
+    }
   }
   function modoLocal() {
     if (banco.modo === 'local') return;
@@ -274,7 +281,7 @@
     $('#dp-pagina').textContent = DP.paginas[a];
     var folha = ['folha', 'pagar', 'lancar', 'recibos'].indexOf(a) >= 0;
     var na = folha ? 'folha' : a;
-    $$('.abas a').forEach(function (x) { if (x.dataset.aba === na) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+    $$('.abas a, .dp-nav-mobile a').forEach(function (x) { if (x.dataset.aba === na) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
     if (banco.modo !== 'carregando') $('.abas a[data-aba=presenca]').classList.toggle('ponto', diasEsquecidos(comp()).length > 0);
     var t = $('#tela');
     if (banco.modo === 'rede-indisponivel') {
@@ -283,6 +290,7 @@
     }
     if (banco.modo === 'carregando') { t.innerHTML = '<div class="vazio"><h2>Carregando os dados…</h2></div>'; return; }
     var telas = { inicio: DP.inicio, presenca: telaPresenca, pagar: telaPagar, lancar: telaLancar, folha: telaFolha, recibos: telaRecibos, equipe: telaEquipe, ajustes: telaAjustes, ajuda: telaAjuda, relatorios: DP.relat };
+    menu.classList.toggle('atual', !$('.dp-nav-mobile a[aria-current="page"]'));
     t.innerHTML = (folha ? navFolha(a) : '') + (telas[a] ? telas[a]() : DP.tela(a));
     mostrarFalhaRede();
     var cr = $('.conf-rolar');
@@ -299,7 +307,10 @@
   }
   menuAberto(false);
   telaMovel.addEventListener('change', function () { menuAberto(false); });
-  menu.onclick = function () { menuAberto(sombra.hidden); if (!sombra.hidden) $('.abas a[aria-current="page"]').focus(); };
+  menu.onclick = function () {
+    menuAberto(sombra.hidden);
+    if (!sombra.hidden) $('.abas a[aria-current="page"]')?.focus();
+  };
   sombra.onclick = function () { menuAberto(false); menu.focus(); };
   lateral.addEventListener('click', function (e) { if (e.target.closest('a') && telaMovel.matches) { menuAberto(false); $('#tela').focus({ preventScroll: true }); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sombra.hidden) { menuAberto(false); menu.focus(); } });
@@ -431,7 +442,7 @@
 
   function telaPresenca() {
     var c = comp(), m = mesDe(c), d = diaAtual(), n = F.diasNoMes(c), lista = ativos(), hoje = mesAtual();
-    var modo = ui.modoPres === 'dia' ? 'dia' : 'mes';
+    var modo = ui.modoPres || (telaMovel.matches ? 'dia' : 'mes');
     var h = '<h1>Lista de presença</h1>' + (modo === 'mes' ?
       '<p class="sub">Verde = veio, vermelho = faltou. Tudo vai sozinho para a folha de ' + esc(F.compLabel(c)) + '.</p>' :
       '<p class="sub">Marque quem veio em cada dia. Os dias, faltas, dias doente e horas extras vão sozinhos para a folha de ' + esc(F.compLabel(c)) + '.</p>');
@@ -1288,6 +1299,9 @@
       '<label class="chk"><input type="checkbox" id="c-pagarAtestado"' + (C.pagarAtestado ? ' checked' : '') + '> <span><b>Pagar os dias de atestado (doença)</b><br>Se marcado, cada dia doente com atestado é pago como uma diária normal.</span></label>' +
       '<p class="sub">Ao salvar, o app pergunta se os valores novos também valem para o mês que está na tela. Meses antigos guardam os valores da época.</p>' +
       '<button class="btn prim" type="submit">Salvar ajustes</button></form>';
+    if (DPInstalacao.disponivel) h += '<h2>Dados no aparelho</h2><p class="sub">Instale o DP e guarde uma cópia da folha e dos anexos antes de trocar de aparelho.</p>' +
+      '<div class="btns"><button type="button" class="btn" data-acao="instalar-dp">Instalar aplicativo</button>' +
+      '<button type="button" class="btn" data-acao="proteger-dados">Proteger dados no aparelho</button></div>';
     h += '<h2>Cópia de segurança</h2><p class="sub">' + (banco.modo === 'rede' ? 'Os dados ficam no <b>computador que executa o DP</b> e são compartilhados pelos aparelhos na sua rede privada.' :
       banco.modo === 'nuvem' ? 'A folha fica na conta do Claude. Os registros de RH e anexos ficam neste navegador.' :
       'Os dados ficam guardados <b>neste navegador</b>. Para transferir o trabalho para outro aparelho, baixe e abra uma cópia nele.') + ' A cópia do DP inclui os registros, atestados e demais anexos.</p>' +
@@ -1431,6 +1445,7 @@
       (DPDados.compartilhado ? 'Os aparelhos na rede privada acessam a mesma base. A restauração de uma cópia atualiza a base de todos.</p>' :
         'Para continuar em outro navegador, abra a cópia mais recente nele. A restauração substitui os dados da cópia anterior naquele navegador.</p>') +
       '<p>Para instalar no celular, abra por HTTPS e use a opção Adicionar à tela de início do Chrome ou Safari.</p></section>' +
+      (DPInstalacao.disponivel ? '<section class="dp-painel"><h2>DP no celular</h2><p>Instale pelo Chrome do Android. Seus registros ficam neste aparelho e você pode continuar sem internet após a primeira abertura.</p><button type="button" class="btn" data-acao="instalar-dp">Instalar aplicativo</button></section>' : '') +
       '<section class="dp-painel"><h2>Fechamento com a contabilidade</h2><p>A folha segue o modelo interno da fazenda. Valide INSS, FGTS, 13º, férias legais e obrigações do eSocial com a contabilidade.</p></section>';
   }
 
@@ -1439,6 +1454,14 @@
     'completar', 'usar-he', 'add-extra', 'tirar-extra', 'ok-avisos', 'pago', 'fechar-mes'];
   function acao(el) {
     var a = el.dataset.acao, id = el.dataset.id, c = comp();
+    if (a === 'instalar-dp') {
+      DPInstalacao.instalar(abrirDlg, aviso);
+      return;
+    }
+    if (a === 'proteger-dados') {
+      DPInstalacao.proteger().then(function (ok) { aviso(ok ? 'Armazenamento persistente ativo neste aparelho.' : 'Use uma cópia de segurança para proteger seus dados.'); });
+      return;
+    }
     if (rede.falha && ['baixar-backup', 'fechar'].indexOf(a) < 0) { aviso('Baixe sua cópia e reabra o DP para continuar.'); return; }
     if (MUDA.indexOf(a) >= 0 && fechado()) { aviso('Este mês está fechado. Para mudar, reabra na aba Folha de pagamento.'); return; }
     switch (a) {
@@ -1602,5 +1625,5 @@
   render();
   iniciarBanco();
   iniciarFoto();
-  if (!DPDados.compartilhado && 'serviceWorker' in navigator && location.protocol !== 'file:' && window.top === window && !window.claude) navigator.serviceWorker.register('sw.js').catch(function () {});
+  DPInstalacao.iniciar();
 })();

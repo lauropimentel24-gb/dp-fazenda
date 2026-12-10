@@ -6,8 +6,8 @@
   "start_url": "./#inicio",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f8f6",
-  "theme_color": "#102c25",
+  "background_color": "#0b1223",
+  "theme_color": "#0b1223",
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -27,5 +27,10 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "id": "./",
+  "categories": [
+    "business",
+    "productivity"
   ]
 }

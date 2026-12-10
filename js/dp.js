@@ -228,9 +228,10 @@
     const n = api.db().funcionarios.filter(api.ativoAgora).length;
     return pagina('Visão geral', 'Acompanhe a equipe e as rotinas de RH e DP da fazenda.',
       '<button class="btn prim" data-acao="novo-func">' + icone('mais') + 'Novo funcionário</button>') +
-      '<section class="dp-hero"><div><span class="dp-hero-tag"><i></i> Departamento Pessoal</span>' +
-      '<h2>Gestão de pessoas<br>no campo.</h2><p>Da presença à folha de pagamento, acompanhe a rotina da sua equipe em um só lugar.</p>' +
-      '<a href="#equipe" class="dp-hero-link">Acessar equipe ' + icone('seta') + '</a></div></section>' +
+      '<section class="dp-hero"><div><span class="dp-hero-tag">' + api.esc(api.db().config.empresa || 'Departamento Pessoal') + '</span>' +
+      '<h2>Gestão da fazenda</h2><p>Registre a frequência do dia e acompanhe a folha da equipe.</p>' +
+      '<div class="dp-hero-acoes"><a href="#presenca" class="btn prim">' + icone('presenca') + 'Registrar presença</a>' +
+      '<a href="#equipe" class="btn">Ver equipe</a></div></div></section>' +
       '<div class="dp-metricas">' +
       cartao('Equipe ativa', n, n === 1 ? 'Funcionário ativo' : 'Funcionários ativos', 'equipe', 'equipe', 'verde') +
       cartao('Presença registrada', pres === null ? '—' : F.qtd(pres) + '%', pres === null ? 'Sem registros na competência' : F.qtd(mes.trabalhados) + ' dias trabalhados', 'presenca', 'presenca', 'azul') +

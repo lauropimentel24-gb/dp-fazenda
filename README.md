@@ -31,6 +31,18 @@ A geração de folhas e recibos usa o modelo interno da fazenda. Combine com a c
 
 ## Como usar no navegador
 
+### Instalar no Android
+
+1. Abra o endereço HTTPS do DP no Chrome do Android.
+2. Toque no ícone de instalação no topo ou abra **⋮ → Instalar app**. Se o Chrome mostrar **Adicionar à tela inicial**, use essa opção.
+3. Abra o DP pelo ícone da tela inicial pelo menos uma vez com internet. O app guarda os arquivos necessários para funcionar offline.
+
+No modo local, a equipe, a frequência, a folha e os anexos ficam no navegador do aparelho. Os lançamentos continuam disponíveis ao fechar e reabrir o DP. Use sempre o mesmo endereço e perfil, fora do modo anônimo. Antes de limpar os dados do Chrome, desinstalar o DP ou trocar de celular, baixe o arquivo em **Mais → Configurações → Baixar cópia** e abra a cópia no destino.
+
+### GitHub Pages
+
+Envie o projeto ao GitHub. Para disponibilizar o navegador como modo local, em **Settings → Pages**, selecione **Deploy from a branch**, a branch `main` e a pasta `/ (root)`. O Pages disponibiliza o app estático por HTTPS. Os dados gravados ficam no aparelho de cada pessoa. Mantenha arquivos de backup, bancos de dados e atestados fora do repositório.
+
 ### Versão para distribuir na aula da Cakto
 
 Anexe o ZIP como material da aula. Para abrir o app, extraia o ZIP e hospede o conteúdo da pasta por HTTPS, com `index.html` na raiz. O endereço HTTPS habilita a instalação pelo menu do navegador e o uso offline após o primeiro carregamento. Em hospedagem estática, a base fica no navegador de cada aparelho. Use as cópias do DP para transferir o trabalho entre aparelhos. Distribua o ZIP do aplicativo sem as cópias da fazenda.
