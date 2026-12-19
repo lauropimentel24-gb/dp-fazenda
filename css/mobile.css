@@ -1,7 +1,55 @@
-/* Tema do DP e navegação para uso no campo. As regras de impressão permanecem em app.css. */
+/* Tema do DP e navegação para uso no campo. As regras de impressão permanecem em app.css.
+   Tema claro é o padrão (melhor leitura no sol). O tema escuro vale só com <html data-tema="escuro">. */
+
+/* ---------- Comum aos dois temas (layout) ---------- */
 @media screen {
-  :root {
+  .topo { padding-top: calc(9px + env(safe-area-inset-top, 0px)); }
+  .dp-estado { margin-left: auto; padding: 5px 10px; border-radius: 24px; border: 1px solid #b9dcc8; color: #0c6b47; background: #e9f7ef; font-size: 12px; font-weight: 750; white-space: nowrap; }
+  .dp-estado.offline { color: #7a4d00; background: #fff4d6; border-color: #f0cf85; }
+  .dp-estado:not([hidden]) + .mes { margin-left: 0; }
+  .dp-install-top:not([hidden]) { display: inline-flex; gap: 7px; align-items: center; }
+  .dp-install-top { background: #e9f5ed; border: 1px solid #b9d9c6; color: #0d5a3d; padding: 6px 10px; border-radius: 10px; min-height: 42px; font-size: 13px; font-weight: 750; white-space: nowrap; }
+  .dp-install-top svg { width: 17px; height: 17px; }
+  .dp-marca-mobile, .dp-nav-mobile { display: none; }
+  .dp-page-heading h1 { font-size: clamp(27px,3vw,36px); }
+  .dp-hero { display: grid; min-height: 226px; padding: 26px 30px; }
+  .dp-hero-tag { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; max-width: 100%; overflow-wrap: anywhere; }
+  .dp-hero h2 { margin: 10px 0; font-size: clamp(31px,4vw,51px); }
+  .dp-hero p { font-size: 15px; max-width: 365px; }
+  .dp-hero-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .dp-metrica { padding: 15px 16px; }
+  dialog#dlg { height: auto; max-height: min(88dvh, 900px); }
+  .dlg-cab { color: var(--tinta); }
+  .dlg-fechar { border-width: 1px; width: 44px; height: 44px; font-size: 20px; color: var(--tinta); border-color: var(--campo-borda); }
+  #falha-local { margin: 10px clamp(17px,2.65vw,44px) 0; }
+  #falha-local .btn { margin: 3px 5px; }
+  .dp-install-passos { padding-left: 22px; margin: 4px 0; }
+  .dp-install-passos li { padding: 5px 0; }
+
+  /* Campos de formulário: fundo e letra sempre do mesmo tema, em todos os tipos de campo.
+     (Antes o fundo ficava branco e a letra clara: o texto digitado sumia no cadastro.) */
+  :root { --campo-bg: #fff; --campo-borda: #9fb3a8; }
+  .campo :is(input:not([type=checkbox],[type=radio],[type=file],[type=range]), select, textarea), .entrada,
+  .dp-busca input, .dp-filtros :is(input, select) {
+    width: 100%; background: var(--campo-bg); color: var(--tinta); -webkit-text-fill-color: var(--tinta);
+    border: 2px solid var(--campo-borda); border-radius: 12px; opacity: 1;
+  }
+  .campo :is(input:not([type=checkbox],[type=radio],[type=file],[type=range]), select, textarea) { min-height: 50px; padding: 8px 12px; font-size: 17px; }
+  .dp-busca input { padding-left: 33px; }
+  .campo :is(input, textarea)::placeholder, .dp-busca input::placeholder { color: var(--cinza); -webkit-text-fill-color: var(--cinza); opacity: 1; }
+  .campo label, .campo .rot { color: var(--tinta); font-size: 15px; }
+  .campo .dica { font-size: 14px; }
+  .campo.travado input { background: var(--fundo2); color: var(--cinza); -webkit-text-fill-color: var(--cinza); }
+  .campo :is(input, select, textarea):focus { border-color: var(--verde2); outline: 3px solid #86efac80; outline-offset: 0; }
+  .campo :is(input, select, textarea):disabled { opacity: 1; color: var(--cinza); -webkit-text-fill-color: var(--cinza); }
+}
+
+/* ---------- Tema escuro (opcional) ---------- */
+@media screen {
+  html[data-tema="escuro"] {
     color-scheme: dark;
+    --campo-bg: #10192c;
+    --campo-borda: #3e5276;
     --fundo2: #0b1223;
     --fundo: #131e34;
     --plano: #101a2e;
@@ -20,109 +68,109 @@
     --sidebar: 224px;
     --raio: 17px;
   }
-  body { background: radial-gradient(ellipse at 80% 0%, #142545 0%, transparent 49rem), var(--fundo2); }
-  a { color: var(--verde2); }
-  :focus-visible { outline-color: #b1c8ff; }
-  .dp-sidebar { background: #0d172b; color: var(--tinta); border-color: var(--linha); }
-  .dp-brand { padding: 24px 20px 23px; }
-  .dp-brand-icon { background: linear-gradient(140deg,#c1d2ff,#82a7fc); color: #101f3e; }
-  .dp-brand small, .nav-grupo p, .dp-workspace small { color: var(--cinza); }
-  .nav-grupo + .nav-grupo { border-color: #23324a; }
-  .abas { scrollbar-color: #43577b transparent; }
-  .abas svg { color: #93a9d0; }
-  .abas a { color: #cbd8f2; }
-  .abas a:hover { background: #182a46; }
-  .abas a[aria-current="page"] { color: #e5edff; background: #22365b; }
-  .abas a[aria-current="page"] svg { color: #c1d3ff; }
-  .dp-workspace { background: #16243c; border-color: #2b3d5c; }
-  .dp-workspace-icon { background: #293f63; color: #dbe7ff; }
-  .topo { background: #0d172bf5; padding-top: calc(9px + env(safe-area-inset-top, 0px)); }
-  .dp-breadcrumb b { color: #99a9cc; }
-  .topo .mes { background: #152139; border-color: #30415f; }
-  .topo .mes-seta { background: transparent; color: var(--tinta); }
-  .topo .mes-seta:hover { background: #293c5e; }
-  .dp-estado { margin-left: auto; padding: 5px 10px; border-radius: 24px; border: 1px solid #335551; color: #a8e3d4; background: #172d36; font-size: 11px; font-weight: 750; white-space: nowrap; }
-  .dp-estado.offline { color: #f5d69f; background: #312827; border-color: #624e38; }
-  .dp-estado:not([hidden]) + .mes { margin-left: 0; }
-  .dp-install-top:not([hidden]) { display: inline-flex; gap: 7px; align-items: center; }
-  .dp-install-top { background: #223457; border: 1px solid #3b527c; color: #e3ecff; padding: 6px 10px; border-radius: 10px; min-height: 42px; font-size: 12px; font-weight: 750; white-space: nowrap; }
-  .dp-install-top svg { width: 17px; height: 17px; }
-  .dp-marca-mobile, .dp-nav-mobile { display: none; }
-  .dp-page-heading h1 { font-size: clamp(27px,3vw,36px); }
-  .btn { border-color: #405475; color: #dce8ff; background: #192741; }
-  .btn:hover { background: #233658; }
-  .btn.prim { color: #fff; background: var(--acao); border-color: #6283ed; box-shadow: none; }
-  .btn.prim:hover { background: #4168de; border-color: #9ab0ff; }
-  .btn.perigo:hover { background: #3d2636; }
-  .dp-hero {
+  :where(html[data-tema="escuro"]) body { background: radial-gradient(ellipse at 80% 0%, #142545 0%, transparent 49rem), var(--fundo2); }
+  :where(html[data-tema="escuro"]) a { color: var(--verde2); }
+  :where(html[data-tema="escuro"]) :focus-visible { outline-color: #b1c8ff; }
+  :where(html[data-tema="escuro"]) .dp-sidebar { background: #0d172b; color: var(--tinta); border-color: var(--linha); }
+  :where(html[data-tema="escuro"]) .dp-brand { padding: 24px 20px 23px; }
+  :where(html[data-tema="escuro"]) .dp-brand-icon { background: linear-gradient(140deg,#c1d2ff,#82a7fc); color: #101f3e; }
+  :where(html[data-tema="escuro"]) .dp-brand small, :where(html[data-tema="escuro"]) .nav-grupo p, :where(html[data-tema="escuro"]) .dp-workspace small { color: var(--cinza); }
+  :where(html[data-tema="escuro"]) .nav-grupo + .nav-grupo { border-color: #23324a; }
+  :where(html[data-tema="escuro"]) .abas { scrollbar-color: #43577b transparent; }
+  :where(html[data-tema="escuro"]) .abas svg { color: #93a9d0; }
+  :where(html[data-tema="escuro"]) .abas a { color: #cbd8f2; }
+  :where(html[data-tema="escuro"]) .abas a:hover { background: #182a46; }
+  :where(html[data-tema="escuro"]) .abas a[aria-current="page"] { color: #e5edff; background: #22365b; }
+  :where(html[data-tema="escuro"]) .abas a[aria-current="page"] svg { color: #c1d3ff; }
+  :where(html[data-tema="escuro"]) .dp-workspace { background: #16243c; border-color: #2b3d5c; }
+  :where(html[data-tema="escuro"]) .dp-workspace-icon { background: #293f63; color: #dbe7ff; }
+  :where(html[data-tema="escuro"]) .topo { background: #0d172bf5; padding-top: calc(9px + env(safe-area-inset-top, 0px)); }
+  :where(html[data-tema="escuro"]) .dp-breadcrumb b { color: #99a9cc; }
+  :where(html[data-tema="escuro"]) .topo .mes { background: #152139; border-color: #30415f; }
+  :where(html[data-tema="escuro"]) .topo .mes-seta { background: transparent; color: var(--tinta); }
+  :where(html[data-tema="escuro"]) .topo .mes-seta:hover { background: #293c5e; }
+  :where(html[data-tema="escuro"]) .dp-estado { margin-left: auto; padding: 5px 10px; border-radius: 24px; border: 1px solid #335551; color: #a8e3d4; background: #172d36; font-size: 11px; font-weight: 750; white-space: nowrap; }
+  :where(html[data-tema="escuro"]) .dp-estado.offline { color: #f5d69f; background: #312827; border-color: #624e38; }
+  :where(html[data-tema="escuro"]) .dp-estado:not([hidden]) + .mes { margin-left: 0; }
+  :where(html[data-tema="escuro"]) .dp-install-top:not([hidden]) { display: inline-flex; gap: 7px; align-items: center; }
+  :where(html[data-tema="escuro"]) .dp-install-top { background: #223457; border: 1px solid #3b527c; color: #e3ecff; padding: 6px 10px; border-radius: 10px; min-height: 42px; font-size: 12px; font-weight: 750; white-space: nowrap; }
+  :where(html[data-tema="escuro"]) .dp-install-top svg { width: 17px; height: 17px; }
+  :where(html[data-tema="escuro"]) .dp-marca-mobile, :where(html[data-tema="escuro"]) .dp-nav-mobile { display: none; }
+  :where(html[data-tema="escuro"]) .dp-page-heading h1 { font-size: clamp(27px,3vw,36px); }
+  :where(html[data-tema="escuro"]) .btn { border-color: #405475; color: #dce8ff; background: #192741; }
+  :where(html[data-tema="escuro"]) .btn:hover { background: #233658; }
+  :where(html[data-tema="escuro"]) .btn.prim { color: #fff; background: var(--acao); border-color: #6283ed; box-shadow: none; }
+  :where(html[data-tema="escuro"]) .btn.prim:hover { background: #4168de; border-color: #9ab0ff; }
+  :where(html[data-tema="escuro"]) .btn.perigo:hover { background: #3d2636; }
+  :where(html[data-tema="escuro"]) .dp-hero {
     display: grid; min-height: 226px; padding: 26px 30px; border: 1px solid #35466b;
     background: #202957 url('../assets/fazenda.webp') center 47% / cover;
   }
-  .dp-hero::before {
+  :where(html[data-tema="escuro"]) .dp-hero::before {
     background: linear-gradient(90deg,#101c3dfc 0%,#17264eed 31%,#25355c8c 64%,#101a393b),
                 linear-gradient(0deg,#13254696,#324f7740);
   }
-  .dp-hero-tag { color: #cad9ff; border-color: #5971a78c; background: #182b58a3; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; max-width: 100%; overflow-wrap: anywhere; }
-  .dp-hero h2 { margin: 10px 0; font-size: clamp(31px,4vw,51px); }
-  .dp-hero p { color: #d4def5; font-size: 14px; max-width: 365px; }
-  .dp-hero-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-  .dp-hero-acoes .btn { border-color: #6381b4; }
-  .dp-metrica, .dp-painel { background: #131e34; border-color: #2e3f5f; box-shadow: 0 4px 16px #080e1b25; }
-  .dp-metrica { padding: 15px 16px; }
-  .dp-metrica:hover { border-color: #7699ec; background: #192842; }
-  .dp-metrica-label, .dp-metrica small, .dp-metrica-link svg { color: var(--cinza); }
-  .dp-metrica-icon, .dp-empty-icon, .dp-avatar { color: #b5caff; background: #243659; }
-  .dp-metrica-icon.verde { color: #a2e8d7; background: #204442; }
-  .dp-metrica-icon.azul { color: #b2c7ff; background: #263e71; }
-  .dp-metrica-icon.roxo { color: #d9c4ff; background: #392d60; }
-  .dp-metrica-icon.laranja { color: #f2cf9e; background: #493744; }
-  .dp-chart-axis, .dp-chart-labels { color: var(--cinza); }
-  .dp-chart-area { border-color: #344561; background: repeating-linear-gradient(to bottom,#2a3a56 0 1px,transparent 1px 25%); }
-  .dp-chart-bar { background: linear-gradient(0deg,#386db5,#7ba6f8); }
-  .dp-chart-bar.dp-chart-atual { background: linear-gradient(0deg,#398b8e,#9ce7d6); }
-  .dp-chart-bar.dp-chart-sem { background: #506488; }
-  .dp-chart-empty span { background: #1c2b46; border-color: #384b70; color: var(--cinza); }
-  .dp-pendencias a, .dp-table td, .dp-table th { border-color: #293a57; }
-  .dp-pendencias a > svg, .dp-text-link { color: var(--verde2); }
-  .dp-tabs a:hover, .dp-tabs button:hover { color: var(--tinta); }
-  .dp-tabs [aria-current="page"], .dp-tabs [aria-pressed="true"] { color: #d9e6ff; background: #243a60; border-color: #3b5482; }
-  .dp-busca input, .dp-filtros select, .campo input, .campo select, .campo textarea, .entrada, .extra button {
+  :where(html[data-tema="escuro"]) .dp-hero-tag { color: #cad9ff; border-color: #5971a78c; background: #182b58a3; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; max-width: 100%; overflow-wrap: anywhere; }
+  :where(html[data-tema="escuro"]) .dp-hero h2 { margin: 10px 0; font-size: clamp(31px,4vw,51px); }
+  :where(html[data-tema="escuro"]) .dp-hero p { color: #d4def5; font-size: 14px; max-width: 365px; }
+  :where(html[data-tema="escuro"]) .dp-hero-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  :where(html[data-tema="escuro"]) .dp-hero-acoes .btn { border-color: #6381b4; }
+  :where(html[data-tema="escuro"]) .dp-metrica, :where(html[data-tema="escuro"]) .dp-painel { background: #131e34; border-color: #2e3f5f; box-shadow: 0 4px 16px #080e1b25; }
+  :where(html[data-tema="escuro"]) .dp-metrica { padding: 15px 16px; }
+  :where(html[data-tema="escuro"]) .dp-metrica:hover { border-color: #7699ec; background: #192842; }
+  :where(html[data-tema="escuro"]) .dp-metrica-label, :where(html[data-tema="escuro"]) .dp-metrica small, :where(html[data-tema="escuro"]) .dp-metrica-link svg { color: var(--cinza); }
+  :where(html[data-tema="escuro"]) .dp-metrica-icon, :where(html[data-tema="escuro"]) .dp-empty-icon, :where(html[data-tema="escuro"]) .dp-avatar { color: #b5caff; background: #243659; }
+  :where(html[data-tema="escuro"]) .dp-metrica-icon.verde { color: #a2e8d7; background: #204442; }
+  :where(html[data-tema="escuro"]) .dp-metrica-icon.azul { color: #b2c7ff; background: #263e71; }
+  :where(html[data-tema="escuro"]) .dp-metrica-icon.roxo { color: #d9c4ff; background: #392d60; }
+  :where(html[data-tema="escuro"]) .dp-metrica-icon.laranja { color: #f2cf9e; background: #493744; }
+  :where(html[data-tema="escuro"]) .dp-chart-axis, :where(html[data-tema="escuro"]) .dp-chart-labels { color: var(--cinza); }
+  :where(html[data-tema="escuro"]) .dp-chart-area { border-color: #344561; background: repeating-linear-gradient(to bottom,#2a3a56 0 1px,transparent 1px 25%); }
+  :where(html[data-tema="escuro"]) .dp-chart-bar { background: linear-gradient(0deg,#386db5,#7ba6f8); }
+  :where(html[data-tema="escuro"]) .dp-chart-bar.dp-chart-atual { background: linear-gradient(0deg,#398b8e,#9ce7d6); }
+  :where(html[data-tema="escuro"]) .dp-chart-bar.dp-chart-sem { background: #506488; }
+  :where(html[data-tema="escuro"]) .dp-chart-empty span { background: #1c2b46; border-color: #384b70; color: var(--cinza); }
+  :where(html[data-tema="escuro"]) .dp-pendencias a, :where(html[data-tema="escuro"]) .dp-table td, :where(html[data-tema="escuro"]) .dp-table th { border-color: #293a57; }
+  :where(html[data-tema="escuro"]) .dp-pendencias a > svg, :where(html[data-tema="escuro"]) .dp-text-link { color: var(--verde2); }
+  :where(html[data-tema="escuro"]) .dp-tabs a:hover, :where(html[data-tema="escuro"]) .dp-tabs button:hover { color: var(--tinta); }
+  :where(html[data-tema="escuro"]) .dp-tabs [aria-current="page"], :where(html[data-tema="escuro"]) .dp-tabs [aria-pressed="true"] { color: #d9e6ff; background: #243a60; border-color: #3b5482; }
+  :where(html[data-tema="escuro"]) .dp-busca input, :where(html[data-tema="escuro"]) .dp-filtros select, :where(html[data-tema="escuro"]) .campo input, :where(html[data-tema="escuro"]) .campo select, :where(html[data-tema="escuro"]) .campo textarea, :where(html[data-tema="escuro"]) .entrada, :where(html[data-tema="escuro"]) .extra button {
     background: var(--campo); border-color: #3e5276; color: var(--tinta);
   }
-  .campo input:focus, .campo textarea:focus, .campo select:focus { border-color: var(--verde2); outline-color: var(--verde2); }
-  .dp-busca svg, .dp-table th, .dp-link-button { color: var(--verde2); }
-  .dp-table th { background: #182740; }
-  .dp-pill { color: #d8e4ff; background: #293953; }
-  .dp-pill-ok { color: #a6ebd9; background: #234340; }
-  .dp-pill-espera { color: #f1d8aa; background: #463724; }
-  .dia-nav .mes-seta, .tutorial > li::before, .destaque { background: #213760; border-color: #425a88; }
-  .dia-nome, .pres-marcas button:not([aria-pressed="true"]), .pincel button, .chip, .conf-rolar, .conf .fixa { background: var(--fundo); border-color: var(--linha); color: var(--tinta); }
-  .pres-marcas button[aria-pressed="true"], .cd[class*=" c-"] { color: #fff; }
-  .modo-pres, .banner-fechado, .folga-cartao, .campo.travado input { background: #202d44; border-color: #455570; }
-  .modo-pres button { color: var(--cinza); }
-  .modo-pres button[aria-pressed="true"], .conf thead th.atual button { background: #354e80; color: #f0f5ff; }
-  .conf th, .conf td { border-color: #263752; }
-  .conf thead th, .conf thead .fixa, .conf .dom, .grade .dom { background: #1d2a43; }
-  .conf td.atual { background: #263d63; }
-  .conf button:not([class*="c-"]), .conf-rolar .cd.pend { border-color: #465e85; }
-  .conf-rolar .cd:not([class*="c-"]), .dom .cd:not([class*="c-"]) { background: #202f4a; }
-  .conf-rolar .cd.pend { border-color: #dfb577; background: #362d2c; }
-  .conf .tot.ok, .conf thead .tot:nth-last-child(2) { color: var(--menta); }
-  .conf .tot.no, .conf thead .tot:last-child { color: var(--perigo); }
-  .grade .g-P { background: #20473c; } .grade .g-B { background: #483923; } .grade .g-F { background: #4c2d36; }
-  .grade .g-D { background: #49322a; } .grade .g-E { background: #203f68; }
-  .pagar-item.pago { background: #1b3739; }
-  .pagar-ok { color: var(--menta); }
-  .pagar-ok[aria-pressed="true"] { color: white; }
-  dialog#dlg { height: auto; max-height: min(88dvh, 900px); border: 1px solid #405575; }
-  dialog::backdrop { background: #050a15bc; }
-  .dlg-cab, .dlg-rodape { background: #1a2945; color: var(--tinta); border-color: #35476a; }
-  .dlg-fechar { border-color: #50658b; border-width: 1px; width: 44px; height: 44px; font-size: 20px; }
-  #aviso { background: #dce8ff; color: #11223e; }
-  #falha-local { margin: 10px clamp(17px,2.65vw,44px) 0; }
-  #falha-local .btn { margin: 3px 5px; }
-  .dp-install-passos { padding-left: 22px; margin: 4px 0; }
-  .dp-install-passos li { padding: 5px 0; }
+  :where(html[data-tema="escuro"]) .campo input:focus, :where(html[data-tema="escuro"]) .campo textarea:focus, :where(html[data-tema="escuro"]) .campo select:focus { border-color: var(--verde2); outline-color: var(--verde2); }
+  :where(html[data-tema="escuro"]) .dp-busca svg, :where(html[data-tema="escuro"]) .dp-table th, :where(html[data-tema="escuro"]) .dp-link-button { color: var(--verde2); }
+  :where(html[data-tema="escuro"]) .dp-table th { background: #182740; }
+  :where(html[data-tema="escuro"]) .dp-pill { color: #d8e4ff; background: #293953; }
+  :where(html[data-tema="escuro"]) .dp-pill-ok { color: #a6ebd9; background: #234340; }
+  :where(html[data-tema="escuro"]) .dp-pill-espera { color: #f1d8aa; background: #463724; }
+  :where(html[data-tema="escuro"]) .dia-nav .mes-seta, :where(html[data-tema="escuro"]) .tutorial > li::before, :where(html[data-tema="escuro"]) .destaque { background: #213760; border-color: #425a88; }
+  :where(html[data-tema="escuro"]) .dia-nome, :where(html[data-tema="escuro"]) .pres-marcas button:not([aria-pressed="true"]), :where(html[data-tema="escuro"]) .pincel button, :where(html[data-tema="escuro"]) .chip, :where(html[data-tema="escuro"]) .conf-rolar, :where(html[data-tema="escuro"]) .conf .fixa { background: var(--fundo); border-color: var(--linha); color: var(--tinta); }
+  :where(html[data-tema="escuro"]) .pres-marcas button[aria-pressed="true"], :where(html[data-tema="escuro"]) .cd[class*=" c-"] { color: #fff; }
+  :where(html[data-tema="escuro"]) .modo-pres, :where(html[data-tema="escuro"]) .banner-fechado, :where(html[data-tema="escuro"]) .folga-cartao, :where(html[data-tema="escuro"]) .campo.travado input { background: #202d44; border-color: #455570; }
+  :where(html[data-tema="escuro"]) .modo-pres button { color: var(--cinza); }
+  :where(html[data-tema="escuro"]) .modo-pres button[aria-pressed="true"], :where(html[data-tema="escuro"]) .conf thead th.atual button { background: #354e80; color: #f0f5ff; }
+  :where(html[data-tema="escuro"]) .conf th, :where(html[data-tema="escuro"]) .conf td { border-color: #263752; }
+  :where(html[data-tema="escuro"]) .conf thead th, :where(html[data-tema="escuro"]) .conf thead .fixa, :where(html[data-tema="escuro"]) .conf .dom, :where(html[data-tema="escuro"]) .grade .dom { background: #1d2a43; }
+  :where(html[data-tema="escuro"]) .conf td.atual { background: #263d63; }
+  :where(html[data-tema="escuro"]) .conf button:not([class*="c-"]), :where(html[data-tema="escuro"]) .conf-rolar .cd.pend { border-color: #465e85; }
+  :where(html[data-tema="escuro"]) .conf-rolar .cd:not([class*="c-"]), :where(html[data-tema="escuro"]) .dom .cd:not([class*="c-"]) { background: #202f4a; }
+  :where(html[data-tema="escuro"]) .conf-rolar .cd.pend { border-color: #dfb577; background: #362d2c; }
+  :where(html[data-tema="escuro"]) .conf .tot.ok, :where(html[data-tema="escuro"]) .conf thead .tot:nth-last-child(2) { color: var(--menta); }
+  :where(html[data-tema="escuro"]) .conf .tot.no, :where(html[data-tema="escuro"]) .conf thead .tot:last-child { color: var(--perigo); }
+  :where(html[data-tema="escuro"]) .grade .g-P { background: #20473c; } :where(html[data-tema="escuro"]) .grade .g-B { background: #483923; } :where(html[data-tema="escuro"]) .grade .g-F { background: #4c2d36; }
+  :where(html[data-tema="escuro"]) .grade .g-D { background: #49322a; } :where(html[data-tema="escuro"]) .grade .g-E { background: #203f68; }
+  :where(html[data-tema="escuro"]) .pagar-item.pago { background: #1b3739; }
+  :where(html[data-tema="escuro"]) .pagar-ok { color: var(--menta); }
+  :where(html[data-tema="escuro"]) .pagar-ok[aria-pressed="true"] { color: white; }
+  :where(html[data-tema="escuro"]) dialog#dlg { height: auto; max-height: min(88dvh, 900px); border: 1px solid #405575; }
+  :where(html[data-tema="escuro"]) dialog::backdrop { background: #050a15bc; }
+  :where(html[data-tema="escuro"]) .dlg-cab, :where(html[data-tema="escuro"]) .dlg-rodape { background: #1a2945; color: var(--tinta); border-color: #35476a; }
+  :where(html[data-tema="escuro"]) .dlg-fechar { border-color: #50658b; border-width: 1px; width: 44px; height: 44px; font-size: 20px; }
+  :where(html[data-tema="escuro"]) #aviso { background: #dce8ff; color: #11223e; }
+  :where(html[data-tema="escuro"]) #falha-local { margin: 10px clamp(17px,2.65vw,44px) 0; }
+  :where(html[data-tema="escuro"]) #falha-local .btn { margin: 3px 5px; }
+  :where(html[data-tema="escuro"]) .dp-install-passos { padding-left: 22px; margin: 4px 0; }
+  :where(html[data-tema="escuro"]) .dp-install-passos li { padding: 5px 0; }
 }
 @media screen and (max-width: 850px) {
   .topo { padding-left: max(12px,env(safe-area-inset-left)); padding-right: max(12px,env(safe-area-inset-right)); gap: 8px; }
@@ -141,19 +189,19 @@
   main { padding-bottom: calc(85px + var(--seg-baixo)); }
   .dp-nav-mobile {
     position: fixed; z-index: 21; inset: auto 0 0; display: grid; grid-template-columns: repeat(5,minmax(0,1fr));
-    background: #111c31fa; border-top: 1px solid var(--linha); padding: 4px 4px calc(4px + var(--seg-baixo));
+    background: #fffffff7; box-shadow: 0 -2px 12px #0d2a1f14; border-top: 1px solid var(--linha); padding: 4px 4px calc(4px + var(--seg-baixo));
   }
   .dp-nav-mobile a,.dp-nav-mobile #menu-dp {
     display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px;
     width: auto; height: auto; min-height: 51px; padding: 3px 0; margin: 0 2px; background: transparent; border: 0; border-radius: 10px;
-    color: var(--cinza); text-decoration: none; font-size: 10.5px; font-weight: 750;
+    color: var(--cinza); text-decoration: none; font-size: 11.5px; font-weight: 750;
   }
   .dp-nav-mobile svg { width: 19px; height: 19px; }
-  .dp-nav-mobile a[aria-current="page"], .dp-nav-mobile #menu-dp.atual, .dp-nav-mobile #menu-dp[aria-expanded="true"] { background: #273b62; color: #e5eeff; }
+  .dp-nav-mobile a[aria-current="page"], .dp-nav-mobile #menu-dp.atual, .dp-nav-mobile #menu-dp[aria-expanded="true"] { background: #e3f3e8; color: #0b5c3e; }
   .dp-sidebar { width: min(300px,85vw); bottom: calc(60px + var(--seg-baixo)); }
-  .dp-shade:not([hidden]) { background: #030919b8; }
+  .dp-shade:not([hidden]) { background: #06140fa6; }
   .dp-hero { min-height: 188px; padding: 18px 16px; }
-  .dp-hero::before { background: linear-gradient(90deg,#121e3fed,#19284cbd 60%,#14254a88); }
+  .dp-hero::before { background: linear-gradient(90deg,#0b3026f2,#0e3629c7 60%,#1a3d2980); }
   .dp-hero h2 { font-size: clamp(27px,7.6vw,39px); }
   .dp-page-heading .btn, .btn, .btn.peq, .dp-tabs :is(a,button) { min-height: 44px; }
   .dp-metrica { padding: 12px 11px; }
@@ -228,4 +276,36 @@
 @media screen and (max-width: 600px) {
   .dp-ficha-dados { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .dp-ficha-topo { margin-bottom: 10px; }
+}
+
+/* Cores do celular no tema escuro (o bloco acima usa as cores do tema claro). */
+@media screen and (max-width: 850px) {
+  :where(html[data-tema="escuro"]) .dp-nav-mobile { background: #111c31fa; box-shadow: none; }
+  :where(html[data-tema="escuro"]) .dp-nav-mobile a[aria-current="page"], :where(html[data-tema="escuro"]) .dp-nav-mobile #menu-dp.atual,
+  :where(html[data-tema="escuro"]) .dp-nav-mobile #menu-dp[aria-expanded="true"] { background: #273b62; color: #e5eeff; }
+  :where(html[data-tema="escuro"]) .dp-shade:not([hidden]) { background: #030919b8; }
+  :where(html[data-tema="escuro"]) .dp-hero::before { background: linear-gradient(90deg,#121e3fed,#19284cbd 60%,#14254a88); }
+}
+
+/* Letra grande (Configurações → Aparência). Aumenta o conteúdo das telas e das janelas. */
+@media screen {
+  html[data-letra="grande"] #tela, html[data-letra="grande"] dialog > * { zoom: 1.15; }
+  html[data-letra="grande"] .dp-nav-mobile a, html[data-letra="grande"] .dp-nav-mobile #menu-dp { font-size: 12.5px; }
+}
+
+/* Botões de Aparência nas Configurações */
+@media screen {
+  #tela [data-acao="tema"], #tela [data-acao="letra"] {
+    min-height: 46px; padding: 8px 14px; border: 2px solid var(--campo-borda); border-radius: 12px;
+    background: var(--campo-bg); color: var(--tinta); font-weight: 750; margin: 0 6px 6px 0;
+  }
+  #tela [data-acao="tema"][aria-pressed="true"], #tela [data-acao="letra"][aria-pressed="true"] {
+    border-color: var(--verde2); background: var(--verde-claro); color: var(--tinta);
+  }
+}
+
+/* Contraste: avisos de dias esquecidos e marca "Coco" legíveis nos dois temas */
+@media screen {
+  .esquecidos .chips :is(button, span) { background: var(--campo-bg); }
+  .cd.c-B, .mini.c-B { background: #a16207; border-color: #854d0e; }
 }

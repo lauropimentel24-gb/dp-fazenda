@@ -35,6 +35,10 @@ Em **Equipe**, toque no nome do funcionário para consultar o cadastro, os valor
 
 Em **Vale combustível**, informe o posto, o beneficiário, o veículo, o produto, a quantidade e o preço. O DP calcula o total, salva a numeração e gera o PDF. Os vales ficam no histórico para reimpressão. A emissão do vale é independente da folha.
 
+## Aparência
+
+Em **Configurações → Aparência**, escolha **Tema claro** (padrão, melhor no sol) ou **Tema escuro**, e **Letra normal** ou **Letra grande**. A escolha fica salva no aparelho e não altera nenhum dado. No celular, a barra de baixo mostra Início, Presença, Folha, Equipe e Mais; Atestados e as demais abas ficam em **Mais**.
+
 ## Como usar no navegador
 
 ### Instalar no Android

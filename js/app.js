@@ -1316,6 +1316,12 @@
       '<label class="chk"><input type="checkbox" id="c-pagarAtestado"' + (C.pagarAtestado ? ' checked' : '') + '> <span><b>Pagar os dias de atestado (doença)</b><br>Se marcado, cada dia doente com atestado é pago como uma diária normal.</span></label>' +
       '<p class="sub">Ao salvar, o app pergunta se os valores novos também valem para o mês que está na tela. Meses antigos guardam os valores da época.</p>' +
       '<button class="btn prim" type="submit">Salvar ajustes</button></form>';
+    var temaAtual = document.documentElement.dataset.tema || 'claro', letraAtual = document.documentElement.dataset.letra || 'normal';
+    h += '<h2>Aparência</h2><p class="sub">Escolha o que fica mais fácil de ler neste aparelho. Não muda nenhum dado.</p>' +
+      '<div class="dp-tabs" role="group" aria-label="Tema"><button type="button" data-acao="tema" data-t="claro" aria-pressed="' + (temaAtual === 'claro') + '">Tema claro (melhor no sol)</button>' +
+      '<button type="button" data-acao="tema" data-t="escuro" aria-pressed="' + (temaAtual === 'escuro') + '">Tema escuro</button></div>' +
+      '<div class="dp-tabs" role="group" aria-label="Tamanho da letra" style="margin-top:8px"><button type="button" data-acao="letra" data-t="normal" aria-pressed="' + (letraAtual === 'normal') + '">Letra normal</button>' +
+      '<button type="button" data-acao="letra" data-t="grande" aria-pressed="' + (letraAtual === 'grande') + '">Letra grande</button></div>';
     if (DPInstalacao.disponivel) h += '<h2>Dados no aparelho</h2><p class="sub">Instale o DP e guarde uma cópia da folha e dos anexos antes de trocar de aparelho.</p>' +
       '<div class="btns"><button type="button" class="btn" data-acao="instalar-dp">Instalar aplicativo</button>' +
       '<button type="button" class="btn" data-acao="proteger-dados">Proteger dados no aparelho</button></div>';
@@ -1720,6 +1726,11 @@
           if (!ok) return;
           db.funcionarios = db.funcionarios.filter(function (f) { return f.id !== id; }); salvar(); fecharDlg(true); render();
         }); break;
+      case 'tema': case 'letra':
+        document.documentElement.dataset[a] = el.dataset.t;
+        try { localStorage.setItem('dp.' + a, el.dataset.t); } catch (e) {}
+        if (a === 'tema') { var mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.content = el.dataset.t === 'escuro' ? '#0b1223' : '#ffffff'; }
+        render(); break;
       case 'baixar-backup': baixarBackup(); break;
       case 'restaurar': $('#arq-backup').value = ''; $('#arq-backup').click(); break;
       case 'apagar-tudo':

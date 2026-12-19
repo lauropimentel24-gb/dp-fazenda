@@ -1,7 +1,7 @@
 /* Cada versão guarda uma cópia completa dos arquivos públicos do DP. */
 const escopo = self.registration.scope;
 const prefixo = 'soldin-dp:' + escopo + ':';
-const versao = prefixo + '3.1';
+const versao = prefixo + '3.2';
 const arquivos = new Set([
   './', 'index.html', 'css/app.css', 'css/dp.css', 'css/mobile.css', 'js/calc.js', 'js/pdf-import.js',
   'js/pdf-gerar.js', 'js/dp-dados.js', 'js/dp.js', 'js/dp-pwa.js', 'js/dp-vales.js', 'js/app.js', 'manifest.webmanifest',
