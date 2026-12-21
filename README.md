@@ -1,6 +1,6 @@
-# DP · Soldin Tech
+# DP_Soldin
 
-Gestão da equipe, RH e departamento pessoal da AMG Agronegócio. Funciona no navegador e abre sem login.
+Gestão da equipe, RH e departamento pessoal para fazendas. Funciona no navegador e abre sem login. Desenvolvido por Lauro Pimentel.
 
 ## Começar e migrar a Folha da Fazenda
 
