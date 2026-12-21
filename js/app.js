@@ -918,7 +918,7 @@
   }
   function revisarImport(res, nomeArq) {
     if (!res.linhas.length) {
-      abrirDlg('Nenhum funcionário encontrado', '<p>Não achei a tabela da folha neste PDF (' + esc(nomeArq) + ').</p><p>O leitor entende o modelo da AMG (colunas Nome, Adiantamento, Horas extras, Cesta, Combustível, Dias trabalhado, Valor). Para PDFs de outro modelo ou fotos da folha, preencha os lançamentos à mão.</p>');
+      abrirDlg('Nenhum funcionário encontrado', '<p>Não achei a tabela da folha neste PDF (' + esc(nomeArq) + ').</p><p>O leitor entende o modelo da fazenda (colunas Nome, Adiantamento, Horas extras, Cesta, Combustível, Dias trabalhado, Valor). Para PDFs de outro modelo ou fotos da folha, preencha os lançamentos à mão.</p>');
       return;
     }
     var C = cfg(), sug = compDoPdf(res.data) || comp();
