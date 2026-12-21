@@ -1,4 +1,4 @@
-/* Folha da Fazenda — leitura do PDF da folha (modelo AMG: NOME | ADIANTAMENTO | HORAS EXTRAS |
+/* Folha da Fazenda — leitura do PDF da folha (modelo da fazenda: NOME | ADIANTAMENTO | HORAS EXTRAS |
    CESTA BÁSICA | VALE COMBUSTÍVEL | DIAS TRABALHADO | VALOR | ASSINATURA).
    A leitura é uma ajuda: tudo que ela encontra aparece para conferência antes de entrar na folha. */
 (function (root) {
@@ -17,7 +17,7 @@
       return w.charAt(0).toUpperCase() + w.slice(1);
     }).join(' ');
   }
-  /* "ANTONIO JOSÉ (DUDE)" -> { nome: "Antonio José", apelido: "Dude" } */
+  /* "NOME EXEMPLO (APELIDO)" -> { nome: "Nome Exemplo", apelido: "Apelido" } */
   function separarNome(s) {
     var m = String(s).match(/^(.*?)\s*\(([^)]*)\)?\s*$/);
     if (m) return { nome: titulo(m[1]), apelido: titulo(m[2]) };
