@@ -6,7 +6,7 @@
     'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
   var CONFIG_PADRAO = {
-    empresa: 'AMG AGRONEGÓCIO',
+    empresa: 'FAZENDA MODELO',
     documento: '',
     endereco: '',
     lotacao: '',         // aparece no contracheque quando o funcionário não tem lotação própria
